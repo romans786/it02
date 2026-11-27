@@ -1,0 +1,27 @@
+# VP ITLabs: clean URLs. Upload with the rest of the site to public_html (or a subfolder).
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # If the site lives in a subfolder, set RewriteBase to it, e.g. RewriteBase /vpitlabs/
+  RewriteBase /
+
+  # Real files and folders (assets, uploads) are served directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Everything else goes to the front controller
+  RewriteRule ^(.*)$ index.php?route=$1 [L,QSA]
+</IfModule>
+
+# Keep private folders out of the browser
+<IfModule mod_authz_core.c>
+  RedirectMatch 403 ^/(includes|pages|actions|database|storage|tools)/
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
